@@ -1,24 +1,16 @@
 # Python Client-Server Chat
 
-A desktop and terminal chat application built with Python sockets and threads for a networking study project. One server handles multiple clients, with group messages, direct messages and an online-user list.
+**Python · TCP · TLS · SQLite · Tkinter** &nbsp; [![Build and tests](https://github.com/omerbenguigui/Python-Client-Server-Chat/actions/workflows/tests.yml/badge.svg)](https://github.com/omerbenguigui/Python-Client-Server-Chat/actions/workflows/tests.yml)
 
-Browse the [project report](docs/tcp-chat-project-report.md), [network analysis](docs/network/README.md) directly on GitHub. Word, Excel and packet-capture files are also available.
+Run a group chat from a desktop window or terminal. Start in local guest mode or use TLS for verified server identity, password login and message history.
 
-![Two TLS clients exchanging group and private messages](docs/demo.gif)
+**[Run locally](#run-locally)** · [TLS setup](#tls-and-accounts) · [Docker](#docker-server) · [Commands](#client-commands) · [Network analysis](docs/network/README.md)
 
-[Download the 15-second demo](docs/demo.mp4)
+## Demo
 
-## How it works
+Set up two TLS accounts, exchange messages and review history. [Full-size video · 35 seconds](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4) · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
 
-```text
-Client A ---- TCP ----+
-                     |
-                  Server ---- shared client registry
-                     |
-Client B ---- TCP ----+
-```
-
-Each connection has a reader and a writer. A lock protects the online registry. Each writer has a 64-frame queue. A full queue disconnects the slow reader. Send confirmations mean queued, not read. Messages are UTF-8 text delimited by newlines; receive loops retain incomplete lines between socket reads.
+[![Set up two TLS accounts, exchange messages and review history](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4)
 
 ## Run locally
 
@@ -41,6 +33,18 @@ python client.py
 Choose a different username for each client, such as `Alice` and `Bob`. Usernames are case-sensitive; commands preserve the recipient's name and message text.
 
 To choose another port, use `python server.py --port 50500` and `python client.py --port 50500`. Use `python client.py --gui` for the desktop window (requires Tkinter). Guest mode is restricted to 127.0.0.1, uses plaintext and has no accounts or history. Never enter passwords in the message field.
+
+## How it works
+
+```text
+Client A ---- TCP ----+
+                     |
+                  Server ---- shared client registry
+                     |
+Client B ---- TCP ----+
+```
+
+Each connection has a reader and a writer. A lock protects the online registry. Each writer has a 64-frame queue. A full queue disconnects the slow reader. Send confirmations mean queued, not read. Messages are UTF-8 text delimited by newlines; receive loops retain incomplete lines between socket reads.
 
 ## TLS and accounts
 
@@ -118,6 +122,8 @@ Tests cover login, duplicate usernames, group and direct messages, username vali
 
 ## Repository contents
 
+[Original desktop recording](docs/demo.mp4) · [Project report](docs/tcp-chat-project-report.md)
+
 | File | Purpose |
 | --- | --- |
 | [server.py](server.py) | Connection handling, user registry and message routing |
@@ -143,4 +149,6 @@ of five per minute for each IP and each account. Successful checks release
 their slots. Limits are in memory and reset on restart. Shared IPs can affect
 each other. Registration is open and there is no automatic retention policy. Keep it on a trusted network. The original report and traffic captures describe the earlier plaintext protocol.
 
-[More projects](https://github.com/omerbenguigui)
+---
+
+[More projects by Omer Benguigui](https://github.com/omerbenguigui)

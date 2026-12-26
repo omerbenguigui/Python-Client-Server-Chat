@@ -8,9 +8,15 @@ Run a group chat from a desktop window or terminal. Start in local guest mode or
 
 ## Demo
 
-Set up two TLS accounts, exchange messages and review history. [Full-size video · 35 seconds](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4) · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
+**[Watch the full tour · 02:24](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
 
-[![Set up two TLS accounts, exchange messages and review history](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4)
+Watch Alice and Bob exchange messages, lose their connection during a test server restart and recover their conversation. The technical diagrams explain what happens between the two clients.
+
+[![Python-Client-Server-Chat tour highlights](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4)
+
+00:00 Guest and TLS setup · 00:16 Accounts · 00:32 Presence · 00:48 Group and private chat · 01:12 Server internals · 01:36 Reconnection · 01:52 History · 02:08 Docker · 02:16 Sign out
+
+Download the MP4 for chapter navigation, original music and optional Hebrew subtitles in a compatible player. The animated preview is silent.
 
 ## Run locally
 

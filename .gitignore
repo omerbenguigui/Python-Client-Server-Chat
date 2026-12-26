@@ -1,3 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+*.pem
+*.key
+*.sqlite3*
+tls/

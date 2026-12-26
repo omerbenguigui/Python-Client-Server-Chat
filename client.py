@@ -1,43 +1,11 @@
 """Terminal client for the newline-delimited TCP chat protocol."""
 
 import argparse
-import socket
 import threading
+import getpass
 
-SERVER_IP = "127.0.0.1"
-PORT = 50000
-
-
-def encode_message(message: str) -> bytes:
-    """Normalize only the command, preserving usernames and message text."""
-    if message.startswith("/"):
-        command, separator, arguments = message[1:].partition(" ")
-        message = command.upper() + separator + arguments
-    else:
-        message = "ALL " + message
-    return (message + "\n").encode("utf-8")
-
-
-def recv_loop(sock, disconnected):
-    try:
-        buffer = b""
-        while True:
-            data = sock.recv(4096)
-            if not data:
-                print("[Disconnected]")
-                break
-
-            buffer += data
-            while b"\n" in buffer:
-                line, buffer = buffer.split(b"\n", 1)
-                if line.strip():
-                    print(line.decode("utf-8", errors="replace").strip())
-    except OSError as exc:
-        if not disconnected.is_set():
-            print(f"Receive failed: {exc}")
-    finally:
-        disconnected.set()
-        print("[Press Enter to exit]")
+from connection import (Connection, PORT, SERVER_IP, connect, display_time,
+                        encode_message, recv_loop)
 
 
 def main():
@@ -48,52 +16,47 @@ def main():
     parser.add_argument(
         "--port", type=int, default=PORT, help="Server port (default: 50000)"
     )
+    parser.add_argument("--ca", help="Trusted server certificate or CA file")
+    parser.add_argument("--register", action="store_true")
+    parser.add_argument("--gui", action="store_true")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    disconnected = threading.Event()
-
-    try:
-        sock.settimeout(10)
-        sock.connect((args.host, args.port))
-        sock.settimeout(None)
-        print("Connected to server")
-    except OSError as e:
-        print("Connection failed:", e)
-        sock.close()
+    if args.register and not args.ca:
+        parser.error("--register requires --ca")
+    if args.gui:
+        from gui import run
+        run(args)
         return
+    def emit(line):
+        print(f"[{display_time()}] {line}" if line.startswith("MSG ") else line)
 
+    session = Connection(args, emit)
     try:
         username = input("Enter username: ").strip()
-        if not username or len(username) > 20 or any(c.isspace() for c in username):
-            print("Username must contain 1-20 characters without whitespace.")
-            return
-        sock.sendall(f"LOGIN {username}\n".encode())
-        threading.Thread(
-            target=recv_loop, args=(sock, disconnected), daemon=True
-        ).start()
-        while not disconnected.is_set():
+        password = getpass.getpass("Password: ") if args.ca else ""
+        def network():
+            session.run(username, password, args.register)
+            print("[Press Enter to exit]")
+
+        worker = threading.Thread(target=network, daemon=True)
+        worker.start()
+        while worker.is_alive():
             msg = input()
-            if disconnected.is_set():
+            if not worker.is_alive():
                 break
-            if not msg:
-                continue
-            payload = encode_message(msg)
-            sock.sendall(payload)
-            if payload.strip() == b"QUIT":
-                break
+            if msg:
+                try:
+                    session.send(msg)
+                    if session.stop.is_set():
+                        worker.join(2)
+                        break
+                except (ValueError, OSError) as exc:
+                    print(exc)
     except (KeyboardInterrupt, EOFError):
-        print("\nClosing chat.")
-    except OSError as exc:
-        print(f"Connection error: {exc}")
+        print("Closing chat.")
     finally:
-        disconnected.set()
-        try:
-            sock.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass
-        sock.close()
+        session.close()
 
 
 if __name__ == "__main__":

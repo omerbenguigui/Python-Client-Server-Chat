@@ -1,8 +1,12 @@
 # Python Client-Server Chat
 
-A terminal chat application built with Python sockets and threads for a networking study project. One server handles multiple clients, with group messages, direct messages and an online-user list.
+A desktop and terminal chat application built with Python sockets and threads for a networking study project. One server handles multiple clients, with group messages, direct messages and an online-user list.
 
 Browse the [project report](docs/tcp-chat-project-report.md), [network analysis](docs/network/README.md) directly on GitHub. Word, Excel and packet-capture files are also available.
+
+![Two TLS clients exchanging group and private messages](docs/demo.gif)
+
+[Download the 15-second demo](docs/demo.mp4)
 
 ## How it works
 
@@ -14,7 +18,7 @@ Client A ---- TCP ----+
 Client B ---- TCP ----+
 ```
 
-The server creates a thread for each connection. A lock protects the username-to-socket registry. Messages are UTF-8 text delimited by newlines; receive loops retain incomplete lines between socket reads.
+Each connection has a reader and a writer. A lock protects the online registry. Each writer has a 64-frame queue. A full queue disconnects the slow reader. Send confirmations mean queued, not read. Messages are UTF-8 text delimited by newlines; receive loops retain incomplete lines between socket reads.
 
 ## Run locally
 
@@ -36,7 +40,56 @@ python client.py
 
 Choose a different username for each client, such as `Alice` and `Bob`. Usernames are case-sensitive; commands preserve the recipient's name and message text.
 
-To choose another port, use `python server.py --port 50500` and `python client.py --port 50500`. For a trusted local-network demo, bind the server to its LAN address with `--host` and pass that same address to each client. Use `--help` to see the available options. The application does not encrypt traffic.
+To choose another port, use `python server.py --port 50500` and `python client.py --port 50500`. Use `python client.py --gui` for the desktop window (requires Tkinter). Guest mode is restricted to 127.0.0.1, uses plaintext and has no accounts or history. Never enter passwords in the message field.
+
+## TLS and accounts
+
+Generate a disposable local certificate with OpenSSL 1.1.1+ in the project directory. Keep the private key on the server. Use fresh filenames to avoid overwriting an existing key.
+
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1,DNS:localhost" -keyout key.pem -out cert.pem
+python server.py --cert cert.pem --key key.pem
+```
+
+In another terminal, register a new name with a 10–128 character password. Omit `--register` to sign in again. In the GUI use the New account checkbox for registration.
+
+```bash
+python client.py --ca cert.pem --register
+python client.py --ca cert.pem --gui
+```
+
+For LAN use, pass `--host` on both sides and issue a certificate with the actual server IP or DNS name in the subject alternative names. Give clients the public certificate over a trusted channel. Clients verify the certificate and hostname. Remote connections require TLS.
+
+The TLS server accepts `REGISTER name password` or `LOGIN name password`. Passwords are hashed using PBKDF2-HMAC-SHA256 with 600,000 iterations and a random salt per account. SQLite stores accounts and messages in `chat.sqlite3` (override with `--db`). Protect this file. Messages are plaintext on disk and retained until removed by the operator. Every account can see group history. Private history is restricted to sender and recipient through the application.
+
+## Docker server
+
+Use Docker Compose v2. Put the certificate and private key in a dedicated
+`tls/` directory under the project. Grant the container user (UID 10001)
+read access to the files and traversal access to the directory. On rootless
+Docker use the mapped host UID. Keep the key private. The TLS directory is
+mounted read-only and excluded from the image.
+
+```bash
+docker compose up --build -d
+python client.py --gui --ca tls/cert.pem --register
+docker compose down
+```
+
+Compose publishes port 50000 on loopback only. Accounts and history persist
+in the named volume across restarts. Stop any local server on this port first.
+
+## Presence and recovery
+
+- Switch themes in the desktop header. The online list updates on join and leave.
+  Typing notices expire after three seconds. Slash commands including private
+  messages do not generate group typing notices.
+- Live messages show local receipt time. History uses the server's UTC clock.
+  Entries created before timestamp support retain their original text.
+- After a successful login, both clients retry unexpected disconnects after
+  1, 2, 4 and 8 seconds. They keep credentials in memory and log in again
+  without repeating registration or replaying queued messages. Authentication
+  rejection and certificate validation errors stop recovery.
 
 ## Client commands
 
@@ -45,9 +98,11 @@ To choose another port, use `python server.py --port 50500` and `python client.p
 | `Hello everyone` | Sends a group message, preserving its case |
 | `/list` | Lists connected users |
 | `/dm Bob Hello` | Sends a direct message to Bob without changing the message case |
+| `/history` | Shows the last 20 visible messages in chronological order (TLS accounts only) |
+| `/typing` | Announces group typing at most once every two seconds |
 | `/quit` | Closes the client |
 
-The server protocol accepts `LOGIN <name>`, `LIST`, `ALL <message>`, `DM <name> <message>` and `QUIT`. Responses use `SYS`, `OK`, `ERR` and `MSG` prefixes.
+The guest protocol accepts `LOGIN <name>`, `LIST`, `ALL <message>`, `DM <name> <message>` and `QUIT`. Responses use `SYS`, `OK`, `ERR` and `MSG` prefixes.
 
 Only the command word is case-insensitive. Both receive loops buffer bytes until a complete line arrives, preserving UTF-8 text even when a character is split between socket reads. If the server disconnects while the terminal is waiting for input, press Enter to exit.
 
@@ -59,13 +114,18 @@ Run the standard-library test suite with:
 python -m unittest discover -s tests -v
 ```
 
-Tests cover login, duplicate usernames, group and direct messages, username validation, clean and abrupt disconnections, reconnection, and fragmented UTF-8 messages. GitHub Actions runs the suite on Windows and Linux with Python 3.10 and 3.13.
+Tests cover login, duplicate usernames, group and direct messages, username validation, clean and abrupt disconnections, reconnection, fragmented UTF-8 messages, oversized lines, queue overflow, account persistence and private history filtering. The network suite also checks 32 connected socket pairs, reconnects, login limits and certificate validation (requires the OpenSSL CLI). GitHub Actions runs the suite on Windows and Linux with Python 3.10 and 3.13.
 
 ## Repository contents
 
 | File | Purpose |
 | --- | --- |
 | [server.py](server.py) | Connection handling, user registry and message routing |
+| [connection.py](connection.py) | TLS transport, protocol framing and reconnect logic |
+| [gui.py](gui.py) | Desktop interface and presence indicators |
+| [protection.py](protection.py) | Login throttling |
+| [storage.py](storage.py) | SQLite accounts and history |
+| [outbox.py](outbox.py) | Bounded writer queues |
 | [client.py](client.py) | Terminal input and background receive loop |
 | [Project report](docs/tcp-chat-project-report.md) | Read the original Hebrew report in the browser |
 | [Network analysis](docs/network/README.md) | Worksheet previews and CSV tables that open on GitHub |
@@ -76,10 +136,11 @@ Tests cover login, duplicate usernames, group and direct messages, username vali
 
 The report and worksheet previews need no download. Word and Excel versions are also available; the packet capture requires a tool such as Wireshark. These materials are not application dependencies.
 
-## Scope and next steps
+## Limits
 
-This is a local networking exercise. It has no encryption, password authentication or persistent message history. A username identifies a connection; it does not verify a person's identity.
-
-Possible next steps include TLS, authenticated accounts, message-size limits and per-client send queues for slow connections.
+Each command is limited to 4096 UTF-8 bytes including the command and excluding the newline. Oversized frames close the connection. The server counts failed and pending credential checks against a rolling limit
+of five per minute for each IP and each account. Successful checks release
+their slots. Limits are in memory and reset on restart. Shared IPs can affect
+each other. Registration is open and there is no automatic retention policy. Keep it on a trusted network. The original report and traffic captures describe the earlier plaintext protocol.
 
 [More projects](https://github.com/omerbenguigui)

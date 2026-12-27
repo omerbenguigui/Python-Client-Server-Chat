@@ -6,6 +6,8 @@
 
 Run a group chat from a desktop window or terminal. Start in local guest mode or use TLS for verified server identity, password login and message history.
 
+**[Tests](#tests) · [Broadcast performance](#broadcast-performance)** · Each connection has its own bounded queue. The local benchmark measures delivery across concurrent clients and excludes TLS and network latency.
+
 **[Run locally](#run-locally)** · [TLS setup](#tls-and-accounts) · [Docker](#docker-server) · [Commands](#client-commands) · [Network analysis](docs/network/README.md)
 
 ## Demo

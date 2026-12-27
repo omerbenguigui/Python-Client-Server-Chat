@@ -1,5 +1,7 @@
 # Python Client-Server Chat
 
+[Portfolio](https://omer-benguigui.impressiveoak17.chatgpt.site/#chat) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/he.html#chat) · [Video with captions](https://omer-benguigui.impressiveoak17.chatgpt.site/?tour=chat#chat) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+
 **Python · TCP · TLS · SQLite · Tkinter** &nbsp; [![Build and tests](https://github.com/omerbenguigui/Python-Client-Server-Chat/actions/workflows/tests.yml/badge.svg)](https://github.com/omerbenguigui/Python-Client-Server-Chat/actions/workflows/tests.yml)
 
 Run a group chat from a desktop window or terminal. Start in local guest mode or use TLS for verified server identity, password login and message history.

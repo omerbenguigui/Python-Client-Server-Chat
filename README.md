@@ -8,7 +8,7 @@ Run a group chat from a desktop window or terminal. Start in local guest mode or
 
 ## Demo
 
-**[Watch the full tour · 02:24](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
+**[Watch the full tour · 02:36](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
 
 Watch Alice and Bob exchange messages, lose their connection during a test server restart and recover their conversation. The technical diagrams explain what happens between the two clients.
 
@@ -125,6 +125,30 @@ python -m unittest discover -s tests -v
 ```
 
 Tests cover login, duplicate usernames, group and direct messages, username validation, clean and abrupt disconnections, reconnection, fragmented UTF-8 messages, oversized lines, queue overflow, account persistence and private history filtering. The network suite also checks 32 connected socket pairs, reconnects, login limits and certificate validation (requires the OpenSSL CLI). GitHub Actions runs the suite on Windows and Linux with Python 3.10 and 3.13.
+
+## Broadcast performance
+
+![Broadcast latency by group size](docs/review.png)
+
+Run `python tests/measure_delivery.py` from the repository root on Linux. Each group receives five warm-ups and 50 measured broadcasts. Timing ends when every test client reads the expected message. Local socket pairs exercise server threads and queues. They exclude TCP routing, TLS and network lag.
+
+| Peers | Median (ms) | p95 (ms) |
+|---:|---:|---:|
+| 2 | 0.079 | 0.177 |
+| 8 | 0.305 | 0.518 |
+| 16 | 0.722 | 1.044 |
+| 32 | 1.291 | 1.822 |
+
+```mermaid
+sequenceDiagram
+ participant A as Sender
+ participant S as Server
+ participant Q as Recipient queue
+ participant B as Recipient
+ A->>S: Authenticated group message
+ S->>Q: Enqueue for each connected member
+ Q->>B: Writer delivers message
+```
 
 ## Repository contents
 

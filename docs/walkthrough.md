@@ -107,3 +107,7 @@ Mount the TLS files read-only. Compose exposes port 50000 on loopback. A named v
 ## 02:16 · Leave the room
 
 Bob types /quit. Alice sees the departure and the online list updates. To return, sign in with New account unchecked.
+
+## 02:24 · Broadcast latency
+
+Time until every peer received the message. Bars show p95 in milliseconds. This test excludes TLS and network delay.

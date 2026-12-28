@@ -1,6 +1,6 @@
 # Python Client-Server Chat
 
-[Portfolio](https://omer-benguigui.impressiveoak17.chatgpt.site/#chat) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/he.html#chat) · [Full video · 2:36](https://omer-benguigui.impressiveoak17.chatgpt.site/chat.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+[Portfolio](https://omerbenguigui.github.io/portfolio/#chat) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#chat) · [Full video · 2:36](https://omerbenguigui.github.io/portfolio/chat.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
 
 **Python · TCP · TLS · SQLite · Tkinter** &nbsp; [![Build and tests](https://github.com/omerbenguigui/Python-Client-Server-Chat/actions/workflows/tests.yml/badge.svg)](https://github.com/omerbenguigui/Python-Client-Server-Chat/actions/workflows/tests.yml)
 
@@ -12,11 +12,11 @@ Run a group chat from a desktop window or terminal. Start in local guest mode or
 
 ## Demo
 
-**[Watch the full tour · 02:36](https://omer-benguigui.impressiveoak17.chatgpt.site/chat.html)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
+**[Watch the full tour · 02:36](https://omerbenguigui.github.io/portfolio/chat.html)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
 
 Watch Alice and Bob exchange messages, lose their connection during a test server restart and recover their conversation. The technical diagrams explain what happens between the two clients.
 
-[![Full Python TCP Chat tour · 2:36](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/Python-Client-Server-Chat.png?v=full156)](https://omer-benguigui.impressiveoak17.chatgpt.site/chat.html)
+[![Full Python TCP Chat tour · 2:36](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/Python-Client-Server-Chat.png?v=full156)](https://omerbenguigui.github.io/portfolio/chat.html)
 
 00:00 Guest and TLS setup · 00:16 Accounts · 00:32 Presence · 00:48 Group and private chat · 01:12 Server internals · 01:36 Reconnection · 01:52 History · 02:08 Docker · 02:16 Sign out
 

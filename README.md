@@ -1,6 +1,6 @@
 # Python Client-Server Chat
 
-[Portfolio](https://omerbenguigui.github.io/portfolio/#chat) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#chat) · [Full video · 2:36](https://omerbenguigui.github.io/portfolio/chat.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+[Portfolio](https://omerbenguigui.github.io/portfolio/#chat) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#chat) · [Full video · 2:36](https://omerbenguigui.github.io/portfolio/chat.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/Python-Client-Server-Chat/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui/)
 
 **Python · TCP · TLS · SQLite · Tkinter** &nbsp; [![Build and tests](https://github.com/omerbenguigui/Python-Client-Server-Chat/actions/workflows/tests.yml/badge.svg)](https://github.com/omerbenguigui/Python-Client-Server-Chat/actions/workflows/tests.yml)
 
